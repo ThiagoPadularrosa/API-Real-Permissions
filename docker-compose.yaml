@@ -4,7 +4,7 @@ services:
     container_name: local-postgres
     environment:
       POSTGRES_USER: tatocsv
-      POSTGRES_PASSWORD: neverback
+      POSTGRES_PASSWORD: nevergiveup
       POSTGRES_DB: mydb
     ports:
       - "5433:5432"
