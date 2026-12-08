@@ -52,4 +52,4 @@
 
 Start with **Phase 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9**
 
-Each phase builds on the previous. Tests (Phase 7) can be written alongside the features they test (Phases 2-4).
+>Each phase builds on the previous. Tests (Phase 7) can be written alongside the features they test (Phases 2-4).
