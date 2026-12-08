@@ -15,7 +15,7 @@ config = context.config
 
 # Override URL from settings
 settings = get_settings() # type: ignore [call-arg]
-config.set_main_option("sqlalchemy.url", str(settings.database_url))
+config.set_main_option("sqlalchemy.url", str(get_settings().database_url))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
