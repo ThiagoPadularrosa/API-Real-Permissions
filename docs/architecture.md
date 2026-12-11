@@ -81,7 +81,7 @@ class Task(Base):
     id: int                    # PK, autoincrement
     title: str                 # Required, max 255
     description: str | None    # Optional
-    status: TaskStatus         # Enum: pending   | in_progress | done
+    status: TaskStatus         # Enum: todo | in_progress | done
     owner_id: int              # FK → users.id, CASCADE delete, indexed
     created_at: datetime       # Server default
     updated_at: datetime       # Server default, onupdate
