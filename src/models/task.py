@@ -9,9 +9,9 @@ from src.models.user import User
 
 
 class TaskStatus(str, enum.Enum):
-    PENDING = "pending"
-    IN_PROGRESS = "in_progress"
-    COMPLETED = "completed"
+    todo = "todo"
+    in_progress = "in_progress"
+    done = "done"
 
 
 class Task(Base):
@@ -19,9 +19,9 @@ class Task(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text(255), nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
     status: Mapped[TaskStatus] = mapped_column(
-        Enum(TaskStatus), default=TaskStatus.PENDING, nullable=False
+        Enum(TaskStatus), default=TaskStatus.todo, nullable=False, index=True
     )
     owner_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
@@ -35,16 +35,31 @@ class Task(Base):
         onupdate=func.now(),
         nullable=False,
     )
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
+    # This is optional: Relationship back to a User model
+    owner: Mapped["User"] = relationship(back_populates="tasks")
+
+
+    @validates("title")
+    def validate_title(
+        self, key: str, value: Optional[str]
+    ) -> Optional[str]:
+        if value is not None and len(value) > 40:
+            raise ValueError(
+                f"title cannot exceed {40} characters"
+            )
+        return value
 
     @validates("description")
     def validate_description(
         self, key: str, value: Optional[str]
     ) -> Optional[str]:
-        if value is not None and len(value) > 10000:
+        if value is not None and len(value) > 1000:
             raise ValueError(
-                f"description cannot exceed {10000} characters"
+                f"description cannot exceed {1000} characters"
             )
         return value
-
-    # Optional: Relationship back to a User model
-    owner: Mapped["User"] = relationship(back_populates="tasks")
