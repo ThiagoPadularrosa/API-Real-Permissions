@@ -1,12 +1,14 @@
 import enum
 from datetime import datetime
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from sqlalchemy import DateTime, Enum, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from src.db.session import Base
-from src.models.user import User
 
+
+if TYPE_CHECKING:
+    from src.models.user import User
 
 class TaskStatus(str, enum.Enum):
     todo = "todo"
