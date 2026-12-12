@@ -1,7 +1,7 @@
 from src.db.session import async_session_factory
 from src.models.user import User, UserRole
 from src.models.task import Task, TaskStatus
-# from src.auth.password import hash_password
+from src.auth.password import hash_password
 
 async def seed():
     async with async_session_factory() as session:
