@@ -77,7 +77,8 @@ def run_migrations_online() -> None:
                   connection=sync_conn, target_metadata=target_metadata
               )
           )
-          await connection.run_sync(lambda _: context.run_migrations())
+          async with connection.begin():
+              await connection.run_sync(lambda _: context.run_migrations())
 
     asyncio.run(do_migrations())
 
