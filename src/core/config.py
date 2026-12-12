@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     log_format: Literal["json", "console"] = "json"
 
     model_config = SettingsConfigDict(
-        env_file=BASE_DIR,
+        env_file=ENV_PATH,
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
