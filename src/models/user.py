@@ -1,17 +1,19 @@
 import re
 from datetime import datetime
 from enum import Enum
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from sqlalchemy import DateTime, Enum as SQLEnum, String, func, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from src.db.session import Base
-from src.models.task import Task
 
 # Matches standard PHC string format for Argon2 (argon2id, argon2i, argon2d)
 ARGON2_REGEX = re.compile(
     r"^\$argon2(id|i|d)\$v=\d+\$m=\d+,t=\d+,p=\d+\$[A-Za-z0-9+/]+={0,2}\$[A-Za-z0-9+/]+={0,2}$"
 )
+
+if TYPE_CHECKING:
+    from src.models.task import Task
 
 class UserRole(str, Enum):
     user = "user"
