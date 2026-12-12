@@ -2,6 +2,12 @@
 
 Project-specific instructions for Claude Code.
 
+## Project Instructions
+
+### Requirements & Specs
+
+See [docs/requirements.md](docs/requirements.md) for the complete requirements and acceptance criteria.
+
 ## Project Overview
 
 **api-real-permissions** - A FastAPI-based API for managing permissions. Currently in early setup phase with minimal structure.
