@@ -72,7 +72,6 @@ async def login(credentials: LoginRequest, request: Request, response: Response,
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Invalid credentials",
               )
-     await db.commit()
      security_logger.warning(
         "Failed login attempt: Invalid password",
         extra={
@@ -91,10 +90,16 @@ async def login(credentials: LoginRequest, request: Request, response: Response,
      await db.commit()
      await db.refresh(user)
 
-
+  
 
   # Proceed to create session cookie (this case) or JWT token
   await create_session(db, response, user.id)
+
+  security_logger.info(
+       "User logged in successfully",
+       extra={**log_context, "user_id": user.id, "reason": "success"}
+    )
+  
   return {"message": "Login Successful"}
 
 @router.get("/me")
