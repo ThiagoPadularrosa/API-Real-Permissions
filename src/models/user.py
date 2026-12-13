@@ -6,6 +6,7 @@ from sqlalchemy import DateTime, Enum as SQLEnum, String, func, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from src.db.session import Base
+from src.models.session import UserSession
 
 # Matches standard PHC string format for Argon2 (argon2id, argon2i, argon2d)
 ARGON2_REGEX = re.compile(
@@ -53,6 +54,7 @@ class User(Base):
     locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
     tasks: Mapped[list["Task"]] = relationship(back_populates="owner")
+    sessions: Mapped[list["UserSession"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
     # Combine all CheckConstraints into a single __table_args__ tuple
     __table_args__ = (
