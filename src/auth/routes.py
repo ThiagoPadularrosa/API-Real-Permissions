@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db.session import get_db
 from src.models.user import User
-from src.schemas.auth import LoginRequest
+from schemas.pydantic_auth import LoginRequest
 from src.auth.session import create_session, get_current_user, destroy_session
 from src.auth.password import verify_password
 from src.core.loggin import security_logger
