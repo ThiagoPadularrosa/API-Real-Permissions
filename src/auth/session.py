@@ -49,7 +49,7 @@ async def create_session(db: AsyncSession, response: Response, user_id: int) -> 
 
 
 
-async def get_current_user(request: Request, db: AsyncSession = Depends(get_db)) -> User:
+async def get_current_user(request, db):
     raw_token = request.cookies.get(COOKIE_NAME)
     if not raw_token:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
