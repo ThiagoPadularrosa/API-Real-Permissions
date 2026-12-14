@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import get_settings
 from src.db.session import get_db
-from src.models.session import UserSession
+from models.user_session import UserSession
 from src.models.user import User
 
 settings = get_settings()
