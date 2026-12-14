@@ -9,12 +9,11 @@ from src.models.user import User
 from src.schemas.auth import LoginRequest
 from src.auth.session import create_session, get_current_user, destroy_session
 from src.auth.password import verify_password
+from src.core.loggin import security_logger
 
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-security_logger = logging.getLogger("app.security")
-security_logger.setLevel(logging.INFO)
 
 @router.post("/login")
 async def login(credentials: LoginRequest, request: Request, response: Response, db: AsyncSession = Depends(get_db)):
