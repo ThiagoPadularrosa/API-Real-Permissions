@@ -1,14 +1,14 @@
 from fastapi import Depends, HTTPException, status, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.db.session import get_db
+from src.db.session import get_async_db
 from src.auth.session import get_current_user as _get_current_user
 from src.models.user import User, UserRole
 from src.models.task import Task
 from src.core.loggin import security_logger
 
 
-async def get_current_user(request: Request, db: AsyncSession = Depends(get_db)) -> User:
+async def get_current_user(request: Request, db: AsyncSession = Depends(get_async_db)) -> User:
   """Authentication dependency — returns current user or raises 401."""
   return await _get_current_user(request, db)
 
@@ -34,7 +34,7 @@ async def require_admin(current_user: User = Depends(get_current_user)) -> User:
 async def require_task_owner(
     task_id: int,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_async_db)
 ) -> User:
     """Require ownership of specific task (or admin)."""
     task = await db.get(Task, task_id)
