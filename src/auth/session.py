@@ -3,14 +3,12 @@ import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import Response, Request, HTTPException, status, Depends
+from fastapi import Response, Request, HTTPException, status
 from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import get_settings
-from src.db.session import get_db
 from models.user_session import UserSession
-from src.models.user import User
 
 settings = get_settings()
 COOKIE_NAME = settings.session_cookie_name
