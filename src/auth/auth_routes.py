@@ -8,7 +8,7 @@ from src.models.user import User
 from schemas.pydantic_auth import LoginRequest
 from src.auth.session import create_session, get_current_user, destroy_session
 from src.auth.password import verify_password
-from src.core.loggin import security_logger
+from core.logging import security_logger
 
 
 router = APIRouter(prefix="/auth", tags=["auth"])
