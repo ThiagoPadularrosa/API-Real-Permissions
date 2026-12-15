@@ -1,4 +1,3 @@
-import logging
 from fastapi import Response, Request, HTTPException, status, Depends, APIRouter
 from sqlalchemy import select
 from datetime import datetime, timezone, timedelta
