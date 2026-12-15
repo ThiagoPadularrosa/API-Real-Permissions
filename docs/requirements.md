@@ -318,7 +318,7 @@ Use a structure that keeps application code, tests, and documentation
 easy to review. The exact internal module layout may follow the selected
 language and framework, but the repository must contain equivalents of:
 
-``` text
+``` bash
 .
 ├── README.md
 ├── requirements.md
