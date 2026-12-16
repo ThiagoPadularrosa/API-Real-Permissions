@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 
-app = FastAPI()
+from src.core.exceptions import register_exception_handlers
+
+app = FastAPI(title="Task API Real Permissions")
+
+register_exception_handlers(app)
 
 @app.get("/")
 def read_root():
