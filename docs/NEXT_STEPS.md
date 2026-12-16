@@ -25,8 +25,8 @@
 |                               | 4.5  | PATCH /tasks/{id} — update (ownership check)                                         | FR-01, FR-04, SEC-01    | Endpoint + test                         | ✅     |
 |                               | 4.6  | DELETE /tasks/{id} — delete (ownership check)                                        | FR-01, FR-04, SEC-01    | Endpoint + test                         | ✅     |
 | **5. Validation & Errors**    | 5.1  | Input validation on all schemas (length, required, types)                            | FR-05                   | Schemas with validators                 | ✅     |
-|                               | 5.2  | Global exception handlers (400, 401, 403, 404, 409, 500)                             | FR-06                   | `src/core/exceptions.py`                | 🔄     |
-|                               | 5.3  | Document failure modes                                                               | FR-06                   | `docs/failure-modes.md`                 | ⏳     |
+|                               | 5.2  | Global exception handlers (400, 401, 403, 404, 409, 500)                             | FR-06                   | `src/core/exceptions.py`                | ✅     |
+|                               | 5.3  | Document failure modes                                                               | FR-06                   | `docs/failure-modes.md`                 | ✅     |
 | **6. Audit Logging**          | 6.1  | Structured logging config (no secrets)                                               | SEC-04, FR-07           | `src/core/logging.py`                   | ⏳     |
 |                               | 6.2  | Log auth failures, authz denials, cross-user attempts, admin actions                 | FR-07                   | Logging calls in auth/permissions       | ✅     |
 | **7. Tests**                  | 7.1  | Test fixtures: test DB, clients, users, tasks                                        | All test reqs           | `tests/conftest.py`                     | ⏳     |
