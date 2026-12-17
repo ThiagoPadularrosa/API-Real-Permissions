@@ -1,3 +1,4 @@
+import logging
 from fastapi import Response, Request, HTTPException, status, Depends, APIRouter
 from sqlalchemy import select
 from datetime import datetime, timezone, timedelta
@@ -8,7 +9,8 @@ from src.models.user import User
 from schemas.pydantic_auth import LoginRequest
 from src.auth.session import create_session, get_current_user, destroy_session
 from src.auth.password import verify_password
-from core.logging import security_logger
+from src.core.logging import security_logger
+
 
 
 router = APIRouter(prefix="/auth", tags=["auth"])
