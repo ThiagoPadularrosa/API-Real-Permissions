@@ -1,7 +1,9 @@
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from uuid import UUID
 from typing import Any
 
 
@@ -34,6 +36,27 @@ def _sanitize_data(data: Any) -> Any:
     if isinstance(data, (list, tuple)):
         return [_sanitize_data(item) for item in data]
     return data
+
+
+def strict_json_serializer(obj: Any) -> str | float:
+    # 1. Explicitly handle known, safe types
+    if isinstance(obj, (datetime, date)):
+        return obj.isoformat()
+    if isinstance(obj, UUID):
+        return str(obj)
+    if isinstance(obj, Decimal):
+        return float(obj)  # or str(obj) if exact precision is required
+    
+    # 2. Fail loudly on anything unexpected so bugs aren't masked
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+
+def safe_log_serializer(obj: Any) -> str | float:
+    try:
+        return strict_json_serializer(obj)
+    except TypeError:
+        # Surfaces the bug in logs without crashing the app or leaking __repr__ data
+        return f"<UNSERIALIZABLE:{type(obj).__name__}>"
 
 
 
@@ -71,7 +94,7 @@ class StructuredJSONFormatter(logging.Formatter):
         if record.exc_info:
             log_payload["exception"] = self.formatException(record.exc_info)
 
-        return json.dumps(log_payload, default=str)
+        return json.dumps(log_payload, default=safe_log_serializer)
 
 
 def setup_logging(log_level: str = "INFO", log_format: str = "json") -> None:
