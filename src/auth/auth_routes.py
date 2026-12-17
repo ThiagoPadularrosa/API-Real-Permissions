@@ -104,7 +104,31 @@ async def login(credentials: LoginRequest, request: Request, response: Response,
 async def read_me(current_user: User = Depends(get_current_user)):
   return {"id": current_user.id, "email": current_user.email}
 
-@router.post("/logout")
-async def logout(request: Request, response: Response, db: AsyncSession = Depends(get_async_db)):
-  await destroy_session(request, response, db)
-  return {"message": "Logged out"}
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(
+    request: Request,
+    response: Response,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_async_db)
+):
+    # 1. Capture audit metadata BEFORE destroying the session
+    user_id= str(current_user.id)
+    client_ip = request.client.host if request.client else "unknown"
+    user_agent = request.headers.get("user-agent", "unknown")
+
+# 2. Invalidate the session in the database & clear the cookie
+    await destroy_session(request=request, response=response, db=db)
+
+     # 3. Log the event without any sensitive tokens
+    security_logger.info(
+        "User logged out",
+        extra={
+            "event": "auth.logout",
+            "outcome": "success",
+            "user_id": user_id,
+            "ip_address": client_ip,
+            "user_agent": user_agent,
+        },
+    )
+
+    return response
