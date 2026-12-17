@@ -1,3 +1,4 @@
+import logging
 from fastapi import Depends, HTTPException, status, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -5,7 +6,7 @@ from src.db.session import get_async_db
 from src.auth.session import get_current_user as _get_current_user
 from src.models.user import User, UserRole
 from src.models.task import Task
-from core.logging import security_logger
+from src.core.logging import security_logger
 
 
 async def get_current_user(request: Request, db: AsyncSession = Depends(get_async_db)) -> User:
