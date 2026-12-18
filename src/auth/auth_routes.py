@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.db.session import get_async_db
 from src.models.user import User
 from schemas.pydantic_auth import LoginRequest
+from src.schemas.pydantic_auth import UserResponse
 from src.auth.session import create_session, get_current_user, destroy_session
 from src.auth.password import verify_password
 from src.core.logging import security_logger
@@ -100,9 +101,10 @@ async def login(credentials: LoginRequest, request: Request, response: Response,
   
   return {"message": "Login Successful"}
 
-@router.get("/me")
-async def read_me(current_user: User = Depends(get_current_user)):
-  return {"id": current_user.id, "email": current_user.email}
+@router.get("/me", response_model=UserResponse)
+async def read_me(current_user: User = Depends(get_current_user)) -> User:
+  return current_user
+
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(
