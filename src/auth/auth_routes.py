@@ -14,92 +14,92 @@ from src.core.logging import security_logger
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-
+# Create session
 @router.post("/login")
 async def login(credentials: LoginRequest, request: Request, response: Response, db: AsyncSession = Depends(get_async_db)):
-  client_ip = request.client.host if request.client else "unknown"
-  user_agent = request.headers.get("user-agent", "unknown")
+    client_ip = request.client.host if request.client else "unknown"
+    user_agent = request.headers.get("user-agent", "unknown")
 
-  log_context = {
-     "event": "auth_attempt",
-     "username": credentials.email,
-     "client_ip": client_ip,
-     "user_agent": user_agent
-  }
-  
-  user = await db.scalar(select(User).where(User.email == credentials.email))
+    log_context = {
+      "event": "auth_attempt",
+      "username": credentials.email,
+      "client_ip": client_ip,
+      "user_agent": user_agent
+    }
+    
+    user = await db.scalar(select(User).where(User.email == credentials.email))
 
-  if not user: 
+    if not user: 
+        security_logger.warning(
+          "Failed login attempt: User not found",
+            extra={**log_context, "reason": "user_not_found"}
+        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password",)
+
+    
+    # Checking if the account is currently locked
+    now = datetime.now(timezone.utc)
+    if user.locked_until and user.locked_until > now:
       security_logger.warning(
-         "Failed login attempt: User not found",
-          extra={**log_context, "reason": "user_not_found"}
+          "Blocked login attempt: Account is locked",
+          extra={**log_context, "user_id": user.id, "reason": "account_locked"}
       )
-      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password",)
+      raise HTTPException(
+          status_code=status.HTTP_423_LOCKED,
+          detail="Account is temporarily locked due to too many failed attempts",
+      )
+    
 
-  
-  # Checking if the account is currently locked
-  now = datetime.now(timezone.utc)
-  if user.locked_until and user.locked_until > now:
-     security_logger.warning(
-        "Blocked login attempt: Account is locked",
-        extra={**log_context, "user_id": user.id, "reason": "account_locked"}
-     )
-     raise HTTPException(
-        status_code=status.HTTP_423_LOCKED,
-        detail="Account is temporarily locked due to too many failed attempts",
-     )
-  
-
-  if not verify_password(credentials.password, user.hashed_password):
-     user.failed_login_attempts += 1
+    if not verify_password(credentials.password, user.hashed_password):
+      user.failed_login_attempts += 1
 
 
-     if user.failed_login_attempts >= 5:
-             user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=15)
-             await db.commit()
+      if user.failed_login_attempts >= 5:
+              user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=15)
+              await db.commit()
 
-             security_logger.error(
-                "Account locked due to excessive failed login attempts",
-                extra={
-                   **log_context,
-                   "user_id": user.id,
-                   "failed_attempts": user.failed_login_attempts,
-                   "reason": "max_attempts_exceeded"
-                }
-             )
-             raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Invalid credentials",
+              security_logger.error(
+                  "Account locked due to excessive failed login attempts",
+                  extra={
+                    **log_context,
+                    "user_id": user.id,
+                    "failed_attempts": user.failed_login_attempts,
+                    "reason": "max_attempts_exceeded"
+                  }
               )
-     security_logger.warning(
-        "Failed login attempt: Invalid password",
-        extra={
-           **log_context,
-           "user_id": user.id,
-           "failed_attempts": user.failed_login_attempts,
-           "reason": "invalid_password"
-        }
-     )
-     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+              raise HTTPException(
+                  status_code=status.HTTP_403_FORBIDDEN,
+                  detail="Invalid credentials",
+                )
+      security_logger.warning(
+          "Failed login attempt: Invalid password",
+          extra={
+            **log_context,
+            "user_id": user.id,
+            "failed_attempts": user.failed_login_attempts,
+            "reason": "invalid_password"
+          }
+      )
+      raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
-  if user.failed_login_attempts > 0 or user.locked_until is not None:
-     user.failed_login_attempts = 0
-     user.locked_until = None
-     user.last_login_at = datetime.now(timezone.utc)
-     await db.commit()
-     await db.refresh(user)
+    if user.failed_login_attempts > 0 or user.locked_until is not None:
+      user.failed_login_attempts = 0
+      user.locked_until = None
+      user.last_login_at = datetime.now(timezone.utc)
+      await db.commit()
+      await db.refresh(user)
 
-  
+    
 
-  # Proceed to create session cookie (this case) or JWT token
-  await create_session(db, response, user.id)
+    # Proceed to create session cookie (this case) or JWT token
+    await create_session(db, response, user.id)
 
-  security_logger.info(
-       "User logged in successfully",
-       extra={**log_context, "user_id": user.id, "reason": "success"}
-    )
-  
-  return {"message": "Login Successful"}
+    security_logger.info(
+        "User logged in successfully",
+        extra={**log_context, "user_id": user.id, "reason": "success"}
+      )
+    
+    return {"message": "Login Successful"}
 
 @router.get("/me", response_model=UserResponse)
 async def read_me(current_user: User = Depends(get_current_user)) -> User:
@@ -118,10 +118,10 @@ async def logout(
     client_ip = request.client.host if request.client else "unknown"
     user_agent = request.headers.get("user-agent", "unknown")
 
-# 2. Invalidate the session in the database & clear the cookie
+    # 2. Invalidate the session in the database & clear the cookie
     await destroy_session(request=request, response=response, db=db)
 
-     # 3. Log the event without any sensitive tokens
+    # 3. Log the event without any sensitive tokens
     security_logger.info(
         "User logged out",
         extra={
