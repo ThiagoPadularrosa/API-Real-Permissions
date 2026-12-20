@@ -99,7 +99,7 @@ async def test_get_current_user_authenticated(authenticated_client: AsyncClient,
     assert data["email"] == test_user.email
     assert "hashed_password" not in data
 
-# 4. Me endpoint Tests (unauthenticated)
+# 4. Me endpoint Test (unauthenticated)
 async def test_get_current_user_unauthenticated(async_client: AsyncClient):
     response = await async_client.get("/auth/me")
 
