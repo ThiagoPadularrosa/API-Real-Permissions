@@ -11,7 +11,7 @@ from src.models.task import Task
 from src.models.user import User, UserRole
 from src.auth.password import hash_password
 
-# Here I'm loading .env.test explicityle (overriding existing env vars)
+# Here I'm loading .env.test explicitly (overriding existing env vars)
 load_dotenv(dotenv_path=".env.test", override=True)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
