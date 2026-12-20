@@ -94,24 +94,24 @@ async def test_admin_user(db_session: AsyncSession) -> User:
 
 # 5. Authenticated Client (Injects Session Cookie)
 @pytest.fixture
-async def authenticated_client(client: AsyncClient, test_user: User) -> AsyncGenerator[AsyncClient, None]:
-    login_response = await client.post(
+async def authenticated_client(async_client: AsyncClient, test_user: User) -> AsyncGenerator[AsyncClient, None]:
+    login_response = await async_client.post(
         "/auth/login",
         json={"email": test_user.email, "password": "StrongPass123!"},
     )
     assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-    yield client
+    yield async_client
 
 
 # 5.5 Authenticated Admin Client (Injects Session Cookie)
 @pytest.fixture
-async def authenticated_admin_client(client: AsyncClient, test_admin_user: User) -> AsyncGenerator[AsyncClient, None]:
-    login_response = await client.post(
+async def authenticated_admin_client(async_client: AsyncClient, test_admin_user: User) -> AsyncGenerator[AsyncClient, None]:
+    login_response = await async_client.post(
         "/auth/login",
         json={"email": test_admin_user.email, "password": "AdminPass123!"},
     )
     assert login_response.status_code == 200, f"Admin login failed: {login_response.text}"
-    yield client
+    yield async_client
 
 
 # 6. Sample Task Fixture
