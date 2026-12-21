@@ -38,10 +38,10 @@
 |                               | 7.7  | Error shape tests: documented status + format                                        | FR-06, Table row 8      | `tests/test_errors.py`                  | ⏳     |
 |                               | 7.8  | Positive tests: user can CRUD own tasks                                              | Table row 9             | `tests/test_positive.py`                | ⏳     |
 |                               | 7.9  | Admin tests: admin perms match matrix                                                | Table row 10            | `tests/test_admin.py`                   | ⏳     |
-| **8. Documentation**          | 8.1  | README: setup, run, test, endpoints, security property                               | All docs reqs           | `README.md`                             | ⏳     |
-|                               | 8.2  | Design decisions doc                                                                 | Req 310-313             | `docs/design-decisions.md`              | ⏳     |
-|                               | 8.3  | Verify permissions-matrix.md matches implementation                                  | Req 289-296             | Updated doc                             | ⏳     |
-|                               | 8.4  | Verify failure-modes.md matches implementation                                       | Req 298-307             | Updated doc                             | ⏳     |
+| **8. Documentation**          | 8.1  | README: setup, run, test, endpoints, security property                               | All docs reqs           | `README.md`                             | ✅     |
+|                               | 8.2  | Design decisions doc                                                                 | Req 310-313             | `docs/design-decisions.md`              | ✅     |
+|                               | 8.3  | Verify permissions-matrix.md matches implementation                                  | Req 289-296             | `docs/permissions-matrix.md`            | ✅     |
+|                               | 8.4  | Verify failure-modes.md matches implementation                                       | Req 298-307             | `docs/failure-modes.md`                 | ✅     |
 | **9. Polish**                 | 9.1  | Run full test suite, fix failures                                                    | Def of Done 412         | Passing tests                           | ⏳     |
 |                               | 9.2  | Verify no real secrets in repo                                                       | SEC-04, Def of Done 417 | Clean repo                              | ⏳     |
 |                               | 9.3  | Manual smoke test via README steps                                                   | Def of Done 418         | Verified runbook                        | ⏳     |
