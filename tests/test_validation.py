@@ -1,6 +1,6 @@
 import pytest
-from httpx import AsyncClient
 
+from httpx import AsyncClient
 
 # 1. Login endpoint validation (unauthenticated client)
 @pytest.mark.parametrize(
