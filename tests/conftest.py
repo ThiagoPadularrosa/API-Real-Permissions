@@ -64,11 +64,38 @@ async def async_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, 
     app.dependency_overrides.clear()
 
 
+@pytest.fixture
+async def another_async_client(db_session: AsyncSession, other_user: User) -> AsyncGenerator[AsyncClient, None]:
+    async def override_get_async_db() -> AsyncGenerator[AsyncSession, None]:
+        yield db_session
+
+    app.dependency_overrides[get_async_db] = override_get_async_db
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        await client.post("/auth/login", json={"email": other_user.email, "password": "StrongPass123!"})
+        yield client
+
+
 # 4. Test Users (Regular User & Admin)
 @pytest.fixture
 async def test_user(db_session: AsyncSession) -> User:
     user = User(
         email="user@example.com",
+        hashed_password=hash_password("StrongPass123!"),
+        role=UserRole.user,
+    )
+    db_session.add(user)
+    await db_session.flush()
+    await db_session.refresh(user)
+    return user
+
+
+@pytest.fixture
+async def other_user(db_session: AsyncSession) -> User:
+    user = User(
+        email="other@example.com",
         hashed_password=hash_password("StrongPass123!"),
         role=UserRole.user,
     )
