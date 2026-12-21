@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     # Session / Auth
     session_secret_key: SecretStr = Field(min_length=32)
-    session_cookie_name: str = "session_id"
+    session_cookie_name: str = "session"
     session_cookie_secure: bool = True
     session_cookie_httponly: bool = True
     session_cookie_samesite: Literal["lax", "strict", "none"] = "lax"

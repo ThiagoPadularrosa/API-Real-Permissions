@@ -1,3 +1,4 @@
+import asyncio
 import pytest
 import os
 from dotenv import load_dotenv
@@ -26,14 +27,22 @@ TestingSessionLocal = async_sessionmaker(
 
 
 # 1. Test database Setup & Teardown (Runs once per test session)
+# Kept synchronous so it does not depend on pytest-asyncio's
+# function-scoped event loop (which would raise ScopeMismatch).
 @pytest.fixture(scope="session", autouse=True)
-async def setup_test_db():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+def setup_test_db():
+    async def _create_all():
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+
+    async def _drop_all():
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
+        await engine.dispose()
+
+    asyncio.run(_create_all())
     yield
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-    await engine.dispose()
+    asyncio.run(_drop_all())
 
 
 # 2. Isolated Database Session (Rolls back after each test)
@@ -120,25 +129,43 @@ async def test_admin_user(db_session: AsyncSession) -> User:
 
 
 # 5. Authenticated Client (Injects Session Cookie)
+# Each fixture owns its AsyncClient so its session cookie is not shared
+# with other authenticated clients in the same test.
 @pytest.fixture
-async def authenticated_client(async_client: AsyncClient, test_user: User) -> AsyncGenerator[AsyncClient, None]:
-    login_response = await async_client.post(
-        "/auth/login",
-        json={"email": test_user.email, "password": "StrongPass123!"},
-    )
-    assert login_response.status_code == 200, f"Login failed: {login_response.text}"
-    yield async_client
+async def authenticated_client(db_session: AsyncSession, test_user: User) -> AsyncGenerator[AsyncClient, None]:
+    async def override_get_async_db() -> AsyncGenerator[AsyncSession, None]:
+        yield db_session
+
+    app.dependency_overrides[get_async_db] = override_get_async_db
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        login_response = await client.post(
+            "/auth/login",
+            json={"email": test_user.email, "password": "StrongPass123!"},
+        )
+        assert login_response.status_code == 200, f"Login failed: {login_response.text}"
+        yield client
+
+    app.dependency_overrides.clear()
 
 
 # 5.5 Authenticated Admin Client (Injects Session Cookie)
 @pytest.fixture
-async def authenticated_admin_client(async_client: AsyncClient, test_admin_user: User) -> AsyncGenerator[AsyncClient, None]:
-    login_response = await async_client.post(
-        "/auth/login",
-        json={"email": test_admin_user.email, "password": "AdminPass123!"},
-    )
-    assert login_response.status_code == 200, f"Admin login failed: {login_response.text}"
-    yield async_client
+async def authenticated_admin_client(db_session: AsyncSession, test_admin_user: User) -> AsyncGenerator[AsyncClient, None]:
+    async def override_get_async_db() -> AsyncGenerator[AsyncSession, None]:
+        yield db_session
+
+    app.dependency_overrides[get_async_db] = override_get_async_db
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        login_response = await client.post(
+            "/auth/login",
+            json={"email": test_admin_user.email, "password": "AdminPass123!"},
+        )
+        assert login_response.status_code == 200, f"Admin login failed: {login_response.text}"
+        yield client
+
+    app.dependency_overrides.clear()
 
 
 # 6. Sample Task Fixture

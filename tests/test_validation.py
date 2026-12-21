@@ -22,7 +22,7 @@ async def test_login_rejects_malformed_input(
   response = await async_client.post("/auth/login", json=invalid_payload)
 
   assert response.status_code == 422
-  errors = response.json()["detail"]
+  errors = response.json()["error"]["details"]
   assert any(err["loc"][-1] == expected_field for err in errors)
 
 
@@ -46,7 +46,7 @@ async def test_create_task_rejects_malformed_input(
   response = await authenticated_client.post("/tasks/", json=invalid_payload)
 
   assert response.status_code == 422
-  errors = response.json()["detail"]
+  errors = response.json()["error"]["details"]
   assert any(err["loc"][-1] == expected_field for err in errors)
 
 # 3. Malformed JSON syntax & invalid path IDs
@@ -63,4 +63,4 @@ async def test_rejects_non_integer_task_id(authenticated_client: AsyncClient):
   response = await authenticated_client.get("/tasks/abc")
 
   assert response.status_code == 422
-  assert response.json()["detail"][0]["loc"] == ["path", "task_id"]
+  assert response.json()["error"]["details"][0]["loc"] == ["path", "task_id"]

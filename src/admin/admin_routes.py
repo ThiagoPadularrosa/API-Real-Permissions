@@ -15,7 +15,7 @@ router = APIRouter(prefix="/admin", tags=["Admin"], dependencies=[Depends(requir
 
 DbSession = Annotated[AsyncSession, Depends(get_async_db)]
 
-@router.get("/users", response_model=UserResponse)
+@router.get("/users", response_model=list[UserResponse])
 async def list_all_users(
     db: DbSession,
     skip: int = Query(0, ge=0, description="Number of records to skip"),

@@ -6,9 +6,10 @@ from datetime import datetime, timedelta, timezone
 from fastapi import Response, Request, HTTPException, status
 from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from src.core.config import get_settings
-from models.user_session import UserSession
+from src.models.user_session import UserSession
 
 settings = get_settings()
 COOKIE_NAME = settings.session_cookie_name
@@ -50,14 +51,21 @@ async def create_session(db: AsyncSession, response: Response, user_id: int) -> 
 async def get_current_user(request, db):
     raw_token = request.cookies.get(COOKIE_NAME)
     if not raw_token:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            detail="NO active session found. Please log in.",
+        )
 
     token_hash = _hash_token(raw_token)
     now = datetime.now(timezone.utc)
 
-    stmt = select(UserSession).where(
-        UserSession.token_hash == token_hash,
-        UserSession.expires_at > now,
+    stmt = (
+        select(UserSession)
+        .options(selectinload(UserSession.user))
+        .where(
+            UserSession.token_hash == token_hash,
+            UserSession.expires_at > now,
+        )
     )
     result = await db.execute(stmt)
     user_session = result.scalar_one_or_none()

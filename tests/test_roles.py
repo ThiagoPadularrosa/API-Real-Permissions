@@ -13,7 +13,7 @@ async def test_regular_user_cannot_access_admin_endpoints(
 ):
   response = await authenticated_client.request(method, endpoint)
   assert response.status_code == 403
-  assert response.json()["detail"] == "Admin required"
+  assert response.json()["error"]["message"] == "Admin required"
 
 @pytest.mark.parametrize(
   "endpoint",

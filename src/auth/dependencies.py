@@ -51,7 +51,8 @@ async def require_task_owner(
                 "reason": "ownership_violation"
             }
         )
-        raise HTTPException(403, "Not authorized")
+        # 404 instead of 403: never leak that another user's task exists
+        raise HTTPException(404, "Task not found")
     return current_user
 
 

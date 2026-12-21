@@ -64,7 +64,7 @@ async def test_login_invalid_password(async_client: AsyncClient, test_user: User
 
     assert response.status_code == 401
     data = response.json()
-    assert data["detail"] == "Invalid credentials"
+    assert data["error"]["message"] == "Invalid credentials"
 
 async def test_login_account_lockout_after_max_attempts(async_client: AsyncClient, db_session: AsyncSession, test_user: User):
     login_url = "/auth/login"
@@ -76,7 +76,7 @@ async def test_login_account_lockout_after_max_attempts(async_client: AsyncClien
         response = await async_client.post(login_url, json=wrong_payload)
         assert response.status_code == 401
         data = response.json()
-        assert data["detail"] == "Invalid credentials"
+        assert data["error"]["message"] == "Invalid credentials"
 
     # 2. Verifying database state updated
     await db_session.refresh(test_user)
@@ -86,7 +86,7 @@ async def test_login_account_lockout_after_max_attempts(async_client: AsyncClien
     # 3. Attempting login with the CORRECT password while locked
     locked_response = await async_client.post(login_url, json=correct_payload)
     assert locked_response.status_code == 403
-    assert "locked" in locked_response.json().get("detail", "").lower()
+    assert "locked" in locked_response.json()["error"]["message"].lower()
     
 
 
@@ -105,7 +105,7 @@ async def test_get_current_user_unauthenticated(async_client: AsyncClient):
 
     assert response.status_code == 401
     data = response.json()
-    assert data["detail"] == "NO active session found. Please log in."
+    assert data["error"]["message"] == "NO active session found. Please log in."
 
 # 5. Logout Tests
 async def test_logout(authenticated_client: AsyncClient):

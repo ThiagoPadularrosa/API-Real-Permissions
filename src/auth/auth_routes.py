@@ -5,9 +5,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.db.session import get_async_db
 from src.models.user import User
-from schemas.pydantic_auth import LoginRequest
+from src.schemas.pydantic_auth import LoginRequest
 from src.schemas.pydantic_auth import UserResponse
-from src.auth.session import create_session, get_current_user, destroy_session
+from src.auth.session import create_session, destroy_session
+from src.auth.dependencies import get_current_user
 from src.auth.password import verify_password
 from src.core.logging import security_logger
 
@@ -45,14 +46,13 @@ async def login(credentials: LoginRequest, request: Request, response: Response,
           extra={**log_context, "user_id": user.id, "reason": "account_locked"}
       )
       raise HTTPException(
-          status_code=status.HTTP_423_LOCKED,
+          status_code=status.HTTP_403_FORBIDDEN,
           detail="Account is temporarily locked due to too many failed attempts",
       )
     
 
     if not verify_password(credentials.password, user.hashed_password):
       user.failed_login_attempts += 1
-
 
       if user.failed_login_attempts >= 5:
               user.locked_until = datetime.now(timezone.utc) + timedelta(minutes=15)
@@ -67,10 +67,7 @@ async def login(credentials: LoginRequest, request: Request, response: Response,
                     "reason": "max_attempts_exceeded"
                   }
               )
-              raise HTTPException(
-                  status_code=status.HTTP_403_FORBIDDEN,
-                  detail="Invalid credentials",
-                )
+
       security_logger.warning(
           "Failed login attempt: Invalid password",
           extra={
@@ -80,6 +77,8 @@ async def login(credentials: LoginRequest, request: Request, response: Response,
             "reason": "invalid_password"
           }
       )
+      # All failed attempts return 401 (no info leakage); the account is
+      # locked as a side effect once the threshold is reached.
       raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
     if user.failed_login_attempts > 0 or user.locked_until is not None:
@@ -99,7 +98,7 @@ async def login(credentials: LoginRequest, request: Request, response: Response,
         extra={**log_context, "user_id": user.id, "reason": "success"}
       )
     
-    return {"message": "Login Successful"}
+    return {"message": "Login Successful", "id": user.id, "email": user.email}
 
 @router.get("/me", response_model=UserResponse)
 async def read_me(current_user: User = Depends(get_current_user)) -> User:
@@ -133,4 +132,5 @@ async def logout(
         },
     )
 
+    response.status_code = status.HTTP_204_NO_CONTENT
     return response

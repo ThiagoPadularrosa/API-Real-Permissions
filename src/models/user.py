@@ -6,7 +6,7 @@ from sqlalchemy import DateTime, Enum as SQLEnum, String, func, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from src.db.session import Base
-from models.user_session import UserSession
+from src.models.user_session import UserSession
 
 # Matches standard PHC string format for Argon2 (argon2id, argon2i, argon2d)
 ARGON2_REGEX = re.compile(
