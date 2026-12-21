@@ -71,6 +71,7 @@ docs/
   NEXT_STEPS.md        # Implementation tracker
 
 .env.example           # Documents required environment variables
+.env.test              # Local environment variables for the tests
 .env                   # Local environment variables (gitignored)
 docker-compose.yaml    # PostgreSQL for dev (5433) and test (5434)
 pyproject.toml         # Project dependencies and configuration
