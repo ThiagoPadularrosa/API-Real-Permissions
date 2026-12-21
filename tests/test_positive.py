@@ -1,5 +1,3 @@
-import pytest
-
 from httpx import AsyncClient
 from src.models.task import Task, TaskStatus
 
