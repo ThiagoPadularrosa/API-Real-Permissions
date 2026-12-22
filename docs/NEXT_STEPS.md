@@ -29,15 +29,15 @@
 |                               | 5.3  | Document failure modes                                                               | FR-06                   | `docs/failure-modes.md`                 | ✅     |
 | **6. Audit Logging**          | 6.1  | Structured logging config (no secrets)                                               | SEC-04, FR-07           | `src/core/logging.py`                   | ✅     |
 |                               | 6.2  | Log auth failures, authz denials, cross-user attempts, admin actions                 | FR-07                   | Logging calls in auth/permissions       | ✅     |
-| **7. Tests**                  | 7.1  | Test fixtures: test DB, clients, users, tasks                                        | All test reqs           | `tests/conftest.py`                     | ⏳     |
-|                               | 7.2  | Auth tests: unauthenticated rejected                                                 | SEC-01, Table row 1     | `tests/test_auth.py`                    | ⏳     |
-|                               | 7.3  | IDOR tests: User A cannot read/update/delete User B's task                           | SEC-01, Table rows 2-4  | `tests/test_idor.py`                    | ⏳     |
-|                               | 7.4  | Role tests: user cannot do admin actions                                             | SEC-02, Table row 5     | `tests/test_roles.py`                   | ⏳     |
-|                               | 7.5  | Privilege escalation: user cannot self-assign admin                                  | SEC-02, Table row 6     | `tests/test_escalation.py`              | ⏳     |
-|                               | 7.6  | Validation tests: malformed input rejected                                           | FR-05, Table row 7      | `tests/test_validation.py`              | ⏳     |
-|                               | 7.7  | Error shape tests: documented status + format                                        | FR-06, Table row 8      | `tests/test_errors.py`                  | ⏳     |
-|                               | 7.8  | Positive tests: user can CRUD own tasks                                              | Table row 9             | `tests/test_positive.py`                | ⏳     |
-|                               | 7.9  | Admin tests: admin perms match matrix                                                | Table row 10            | `tests/test_admin.py`                   | ⏳     |
+| **7. Tests**                  | 7.1  | Test fixtures: test DB, clients, users, tasks                                        | All test reqs           | `tests/conftest.py`                     | ✅     |
+|                               | 7.2  | Auth tests: unauthenticated rejected                                                 | SEC-01, Table row 1     | `tests/test_auth.py`                    | ✅     |
+|                               | 7.3  | IDOR tests: User A cannot read/update/delete User B's task                           | SEC-01, Table rows 2-4  | `tests/test_idor.py`                    | ✅     |
+|                               | 7.4  | Role tests: user cannot do admin actions                                             | SEC-02, Table row 5     | `tests/test_roles.py`                   | ✅     |
+|                               | 7.5  | Privilege escalation: user cannot self-assign admin                                  | SEC-02, Table row 6     | `tests/test_escalation.py`              | ✅     |
+|                               | 7.6  | Validation tests: malformed input rejected                                           | FR-05, Table row 7      | `tests/test_validation.py`              | ✅     |
+|                               | 7.7  | Error shape tests: documented status + format                                        | FR-06, Table row 8      | `tests/test_errors.py`                  | ✅     |
+|                               | 7.8  | Positive tests: user can CRUD own tasks                                              | Table row 9             | `tests/test_positive.py`                | ✅     |
+|                               | 7.9  | Admin tests: admin perms match matrix                                                | Table row 10            | `tests/test_admin.py`                   | ✅     |
 | **8. Documentation**          | 8.1  | README: setup, run, test, endpoints, security property                               | All docs reqs           | `README.md`                             | ✅     |
 |                               | 8.2  | Design decisions doc                                                                 | Req 310-313             | `docs/design-decisions.md`              | ✅     |
 |                               | 8.3  | Verify permissions-matrix.md matches implementation                                  | Req 289-296             | `docs/permissions-matrix.md`            | ✅     |
