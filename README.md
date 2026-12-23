@@ -285,17 +285,6 @@ Validation errors (422) include a `details` array with field-level error informa
 | `test_positive.py`   | User can CRUD own tasks                  |
 | `test_admin.py`      | Admin permissions match matrix           |
 
-## Production Checklist
-
-- [ ] `SESSION_COOKIE_SECURE=true`
-- [ ] `APP_DEBUG=false`
-- [ ] `LOG_FORMAT=json`
-- [ ] Strong `SESSION_SECRET_KEY` (rotate periodically)
-- [ ] PostgreSQL with SSL/TLS
-- [ ] Reverse proxy (nginx) with rate limiting
-- [ ] Health check endpoint
-- [ ] Database connection pooling tuned
-
 ## License
 
 Private project — all rights reserved.
