@@ -287,4 +287,4 @@ Validation errors (422) include a `details` array with field-level error informa
 
 ## License
 
-Private project — all rights reserved.
+MIT LICENSE
